@@ -1,14 +1,25 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, Fragment} from "react";
 import {Navigate, useOutletContext, useParams } from "react-router-dom";
 import { supabase } from "../../../services/supabase";
 import styles from "./chatpage.module.css"
 import { UserAuth } from "../../../AuthContext";
 
-//function for formating the supabase date format
+
+//function for formating the supabase date format for individual messages
 const formatTimestamp = (timestamp) => {
   const date = new Date(timestamp);
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 };
+
+//function for formatting the breaks bewteen messages. sent at different days
+const formatDate = (timestamp) => {
+    return new Date(timestamp).toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  };
+
 
 export default function Chatpage() {
 
@@ -24,6 +35,12 @@ export default function Chatpage() {
     const containerRef = useRef(null); //used to focus the page to bottom
     const {setactiveChatId, setChats} = useOutletContext(); //used for determining current chat and setting local data
     const viewingStatus = useRef(false); //ref for if matched user is viewing page
+
+    const [hasMore, setHasMore] = useState(true)
+    const pageSize = 50;
+    const [oldestTimestamp, setOldestTimestamp] = useState(null);
+    const newMessage = useRef(true);
+    const prevHeight = useRef();
 
   
     //this useeffect subscribes to realtime and fetches messages
@@ -69,10 +86,26 @@ export default function Chatpage() {
               .from('messages')
               .select('*')
               .eq("match_id", matchInfo.matchId)
-              .order('created_at', { ascending: true })
+              .order('created_at', { ascending: false })
+              .limit(pageSize);
 
           if (error) return console.error('Error fetching messages:', error);
-          setMessages(data);
+          //data is returned [newest to oldest] most recent batch of messages
+          //flip the messages so that the most recent batch has newest last. [oldest to newest]
+
+          const chronological = data.reverse();
+          setMessages(chronological);
+      
+          if (chronological.length > 0) {
+            setOldestTimestamp(chronological[0].created_at);
+          }
+
+          //checking if there are still messages to fetch
+          if (data.length < pageSize) {
+            setHasMore(false);
+          }
+
+          
 
           //marks messages as read when the chat is mounted
           if(data.length) { //this is not always required as messages might be caught up. add an && !unread
@@ -94,6 +127,7 @@ export default function Chatpage() {
           setLoading(false)
         };
 
+
         fetchMessages();
 
        
@@ -106,9 +140,55 @@ export default function Chatpage() {
 
     }, [])
 
+    //to get next batch of messages
+  const loadMoreMessages = async () => {
+    if(loading || !hasMore || !oldestTimestamp) return;
+
+    setLoading(true);
+
+    prevHeight.current = containerRef.current.scrollHeight;
+
+    newMessage.current = false;
+
+    const{data, error} = await supabase
+    .from('messages')
+        .select('*')
+        .lt('created_at', oldestTimestamp)
+        .eq("match_id", matchInfo.matchId)
+        .order('created_at', { ascending: false })
+        .limit(pageSize);
+
+
+    if(error) return console.error(error);
+
+    if(data.length) {
+      if(data.length < pageSize) {
+        setHasMore(false);
+      }
+      //reminder that data comes as [newest to oldest]
+      const olderChronological = data.reverse();
+
+      setOldestTimestamp(olderChronological[0].created_at)
+
+      //puts the older messages behind the newer messages
+      setMessages(prev=>[...olderChronological, ...prev]);
+    }
+
+    setLoading(false);
+  }
+
     //every new message jump to bottom
     useEffect(()=>{
-      if(containerRef.current) containerRef.current.scrollTo({top:containerRef.current.scrollHeight})
+      if(!containerRef.current) return;
+      if(!newMessage.current) {
+        const newScrollHeight = containerRef.current.scrollHeight;
+        const scrollDiff = newScrollHeight-prevHeight.current;
+        containerRef.current.scrollTop = scrollDiff;
+
+        newMessage.current = true;
+      } else {
+        containerRef.current.scrollTop = containerRef.current.scrollHeight;
+      }
     }, [messages])
 
 
@@ -139,20 +219,34 @@ export default function Chatpage() {
     <div className={styles.container}>
       <h2>{(matchInfo.name)}</h2>
       <div ref={containerRef} className={styles.chatList}>
-        {messages.map((msg) => {
-          //for each message determine if the sender was yourself
+        {hasMore && (<button className={styles.loadMore} onClick={loadMoreMessages} disabled={loading}>
+          {loading ? "Loading..." : "Load more messages"}
+        </button>)}
+        {(()=> {
+          let previousMsgDate = null;
+          
+          return messages.map((msg) => {
+            //get the current day and compare with previous day
+            const currentDate = formatDate(msg.created_at);
+            const isNewDay = currentDate !== previousMsgDate;
+            previousMsgDate = currentDate;
+
+
+            //for each message determine if the sender was yourself
             const self = msg.sender_id === userID;
             const sender = self ? "You" : matchInfo.name;
-          return (
-            <div 
-              key={msg.id} 
-              className={`${styles.chatListItem} ${self ? styles.sendMessage : styles.recieveMessage}`}>
-              <div className={styles.sender}>{sender}</div>
-              <div className={styles.content}>{msg.content}</div>
-              <div className={styles.timestamp}>{formatTimestamp(msg.created_at)}</div>
-            </div>
-          );
-        })}
+            return (
+              <Fragment key={msg.id}>
+                {isNewDay && (<div className={styles.date}>{currentDate}</div>)}
+                <div  
+                  className={`${styles.chatListItem} ${self ? styles.sendMessage : styles.recieveMessage}`}>
+                  <div className={styles.sender}>{sender}</div>
+                  <div className={styles.content}>{msg.content}</div>
+                  <div className={styles.timestamp}>{formatTimestamp(msg.created_at)}</div>
+                </div>
+              </Fragment>
+            );
+        })})()}
       </div>
 
 
