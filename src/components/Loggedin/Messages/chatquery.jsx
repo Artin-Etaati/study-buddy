@@ -96,6 +96,7 @@ export default function chatquery () {
                         const editedChats = chats.filter((row)=>row.match_id!==latestRow.match_id);
                         //chat details is the info needed about who just sent you a message
                         const chatDetails = chats.find((row)=>row.match_id===latestRow.match_id)
+                        if(!chatDetails) return;
 
                         //create an entire custom Chat row that includes extra local attributes based on latest message recieved
                         const editedRow = {

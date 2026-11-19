@@ -45,6 +45,7 @@ export default function Chatpage() {
   
     //this useeffect subscribes to realtime and fetches messages
     useEffect(() => {
+        if(!matchInfo) return;
         //keep track that this chat is active
         setactiveChatId(matchInfo.matchId);
 
