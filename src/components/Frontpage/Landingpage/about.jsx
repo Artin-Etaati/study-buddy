@@ -1,10 +1,11 @@
 import classes from "@/css/LandingPageCss/about.module.css"
 import y from '@/assets/y.png'
+import x from '@/assets/logo.png'
 
 const About = () => {
   return (
       <div className={classes.container}>
-            <h1>Logo space</h1>
+            <img className={classes.logo} src={x}></img>
             <h2 className={classes.title}>Finding Study Partners Shouldn't Be Hard</h2>
             
             <p className={classes.description}>
@@ -33,7 +34,7 @@ const About = () => {
         
         <div className={classes.teamSection}>
           <h1>The Matchmakers</h1>
-          <p>
+          <p className={classes.fix}>
             Built by students, for students. We created StuddyBuddy to solve the exact networking 
             challenges we faced on campus.
           </p>
