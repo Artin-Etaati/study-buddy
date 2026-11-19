@@ -39,7 +39,7 @@ export default function ChatNotification({preview, setPreview}) {
     <div
       className={classes.notification + " " + (isVisible ? classes.visible : '')}>
       <img
-        src={preview.matchPicture || defaultAvatar}
+        src={currentPreview.matchPicture || defaultAvatar}
         alt={`${matchedUser.first_name}'s picture`}
         className={classes.picture}
       />
