@@ -23,7 +23,7 @@ function chatList() {
                 {input.trim() && 
                     (<div className={classes.dropdown}>
                         {filteredMatches.length ? 
-                        (filteredMatches.map((user)=><div className={classes.dropdownItem} onClick={()=>navigate(`/messages/${user.id}`)}>{user.name}</div>)) : 
+                        (filteredMatches.map((user)=><div className={classes.dropdownItem} key={user.id} onClick={()=>navigate(`/messages/${user.id}`)}>{user.name}</div>)) : 
                         <div className={classes.dropdownItem}>None found</div>}
                     </div>)
                 }
