@@ -7,10 +7,10 @@ export default function chatquery () {
     const [matchList,setMatchlist] = useState([]);
     const [loading, setLoading] = useState(true);
     const {session} = UserAuth();
-    const [chats,setChats] = useState([]);
     const [activeChatId, setactiveChatId] = useState(null); //activeChat used to determine what chat is currently open. equal to a matchID or NULL
     const {setchatMounted,preview, setPreview} = useOutletContext(); //used for notifications. passed down from layout.
     const {profileURLS} = useOutletContext(); //for profile URLS
+    const {chats,setChats,matches} = useOutletContext(); //for chat system
 
     //this useeffect fetches chat previews and sets matchlist
     useEffect (()=>{
@@ -73,6 +73,42 @@ export default function chatquery () {
         fetchChats()
         return () => setchatMounted(false); //when leaving the chat components make sure to signfiy its unmounted
     },[])
+
+    //watches matches and updates matchlist on a new match
+    useEffect(()=>{
+        if(!matches.length) return;
+        
+        setMatchlist((prev) => {
+            //remove one from prev. only keeps the ones in matches.
+            if (prev.length > matches.length) {
+                return prev.filter((item) =>
+                    matches.some((match) => match.id === item.matchId)
+                );
+            }
+
+
+            //add one to prev. compare each match with current prev to see what is new
+            const addedMatch = matches.find(
+                (match) => !prev.some((item) => item.matchId === match.id)
+            );
+
+            if (!addedMatch) {
+                return prev;
+            }
+
+            const newMatchedUser = addedMatch.user1_id === session.user.id ? addedMatch.user2 : addedMatch.user1
+
+            return [
+                ...prev,
+                {
+                matchId: addedMatch.id,
+                name: newMatchedUser.first_name,
+                id: newMatchedUser.id,
+                },
+            ];
+        });
+        
+    },[matches])
     
     //this useEffect manages all global messages for a user
     useEffect (()=>{
