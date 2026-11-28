@@ -30,8 +30,9 @@ function chatList() {
             </div>
                 <h2>Current Messages</h2>
                 <div className={classes.messagecontainer}>
-                    {/*if the user has chats with any user return them formatted as chatCards. Otherwise none found*/}
-                    {chats.length ? 
+                    {/*if the user has chats with any user return them formatted as chatCards.*/}
+                    {/* the .some takes care of if a user has matches but never spoke with them */}
+                    {chats.length && chats.some(chat=>chat.last_message_content!==null)? 
                         chats.map((row)=> {
                             if(!row.last_message_content) return;
                             return <ChatCard row={row} key={row.match_id}></ChatCard>
