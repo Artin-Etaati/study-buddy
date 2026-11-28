@@ -76,7 +76,9 @@ export default function chatquery () {
 
     //watches matches and updates matchlist on a new match
     useEffect(()=>{
-        if(!matches.length) return;
+        // if(!matches.length) return; 
+        //if the above is uncommented. Causes bugs. Commented as a reminder.
+        //useeffect will not remove match from matchlist if only a single match remained on matchlist
         //copies contents of matches to matchlist on state update
         setMatchlist(matches.map(match=>{
             const matchedUser = session.user.id===match.user1_id ? match.user2 : match.user1;
