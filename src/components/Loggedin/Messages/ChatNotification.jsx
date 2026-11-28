@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import classes from './ChatNotification.module.css';
 import { UserAuth } from '../../../AuthContext';
 import defaultAvatar from '@/assets/default-avatar.png';
+import { useNavigate } from 'react-router-dom';
 
 export default function ChatNotification({preview, setPreview}) {
   //takes props as thats the only way to pass down the preview data from layout
@@ -9,6 +10,7 @@ export default function ChatNotification({preview, setPreview}) {
   const [isVisible, setIsVisible] = useState(false);
   const {session} = UserAuth();
   const currentPreview = preview[0];
+  const navigate = useNavigate();
 
   const handleNotification = () => {
     setPreview((prev)=>prev.slice(1))
@@ -40,28 +42,29 @@ export default function ChatNotification({preview, setPreview}) {
 
   //if visible show the notification
   return (isVisible && (
-    <div
-      className={classes.notification + " " + (isVisible ? classes.visible : '')}>
-      <img
-        src={currentPreview.matchPicture || defaultAvatar}
-        alt={`${matchedUser.first_name}'s picture`}
-        className={classes.picture}
-      />
+      <div className={classes.notification + " " + (isVisible ? classes.visible : '')}>
+        <div className={classes.linkArea} onClick={() => {handleNotification();navigate(`/messages/${matchedUser.id}`);}}>
+          <img
+            src={currentPreview.matchPicture || defaultAvatar}
+            alt={`${matchedUser.first_name}'s picture`}
+            className={classes.picture}
+          />
 
-      <div className={classes.content}>
-        <h4 className={classes.senderName}>
-          {matchedUser.first_name}
-        </h4>
-        <p className={classes.message}>
-          {content}
-        </p>
-      </div>
+          <div className={classes.content}>
+            <h4 className={classes.senderName}>
+              {matchedUser.first_name}
+            </h4>
+            <p className={classes.message}>
+              {content}
+            </p>
+          </div>
+        </div>
       {/*button for dismissing the notification */}
-      <button
+        <button
         onClick={handleNotification}
         className={classes.closeButton}>
           X
-      </button>
+        </button>
     </div>
   ));
 }

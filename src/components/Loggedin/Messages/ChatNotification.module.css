@@ -22,6 +22,22 @@
   opacity: 1;
 }
 
+.linkArea {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  border-radius: 0.6rem;
+}
+
+.linkArea:hover .message {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: #111827;
+}
+
 .picture {
   width: 3rem;
   height: 3rem;
@@ -72,4 +88,5 @@
 
 .closeButton:hover {
   color: #4b5563;
+  background-color: #f3f4f6;
 }

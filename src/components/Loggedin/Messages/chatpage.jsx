@@ -138,7 +138,7 @@ export default function Chatpage() {
           supabase.removeChannel(channel); //remove channel when unmounted
         };
 
-    }, [])
+    }, [profilenum])
 
     //to get next batch of messages
   const loadMoreMessages = async () => {
