@@ -34,18 +34,17 @@ const Layout = () => {
             data.forEach((match)=>{
                 const matchedUser = match.user1_id === session.user.id ? match.user2 : match.user1;
                 if(!profileURLS.current.some((profile)=>profile?.id===matchedUser.id)) {
-                    profileURLS.current.push({id:matchedUser.id})
+                    //undefined paths are "" not null with supabase
+                    profileURLS.current.push({id:matchedUser.id,path:matchedUser.profile_picture_name ? matchedUser.profile_picture_name : ""})
                     profileNames.push(matchedUser.profile_picture_name);
                 }
             })
 
-            //urls don't always come back in order??
             if(profileNames.length) {
                 const {data:URLData, error:URLError } = await supabase.storage.from('Profile_Picture')
                 .createSignedUrls(profileNames, 3600);
-
                 if(URLError) return console.error(URLError);
-                profileURLS.current.forEach((profile,index)=> profile.profileLink = URLData[index].signedUrl)
+                profileURLS.current.forEach((profile)=> profile.profileLink = URLData.find(url=>url.path===profile.path).signedUrl)
             }
 
             setMatches(data);
@@ -85,14 +84,17 @@ const Layout = () => {
                 .createSignedUrl(newMatchUser.profile_picture_name, 3600)
 
                 if(URLerror) return console.error(URLerror);
-
                 profilelink = signedURL.signedUrl;
                 //set the values to match and profileurls
-                profileURLS.current.push({id:newMatchUser.id,profileLink:profilelink})
+                //if profileurl doesn't already contain it. handles match rematch.
+                if(!profileURLS.current.some(url=>url.id===newMatchUser.id)) {
+                    profileURLS.current.push({id:newMatchUser.id,profileLink:profilelink,path:newMatchUser.profile_picture_name})
+                }
             } else {
-                profileURLS.current.push({id:newMatchUser.id,profileLink:null})
+                if(!profileURLS.current.some(url=>url.id===newMatchUser.id)) {
+                    profileURLS.current.push({id:newMatchUser.id,profileLink:null,path:""})
+                }
             }
-
             setMatches((prev)=>[...prev, formattedNewMatchRow]);
         }
       )
