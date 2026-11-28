@@ -42,7 +42,7 @@ export default function ChatNotification({preview, setPreview}) {
 
   //if visible show the notification
   return (isVisible && (
-      <div className={classes.notification + " " + (isVisible ? classes.visible : '')}>
+      <div className={classes.notification + " " + classes.visible}>
         <div className={classes.linkArea} onClick={() => {handleNotification();navigate(`/messages/${matchedUser.id}`);}}>
           <img
             src={currentPreview.matchPicture || defaultAvatar}
