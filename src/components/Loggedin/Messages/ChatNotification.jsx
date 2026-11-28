@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import classes from './ChatNotification.module.css';
+import classes from './Notification.module.css';
 import { UserAuth } from '../../../AuthContext';
 import defaultAvatar from '@/assets/default-avatar.png';
 import { useNavigate } from 'react-router-dom';

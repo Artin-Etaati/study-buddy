@@ -17,6 +17,12 @@
   transition: transform 300ms ease, opacity 300ms ease;
 }
 
+.matchNotification {
+  position: fixed;
+  top: 1rem;
+  left: 30%;
+}
+
 .visible {
   transform: translateX(0) scale(1);
   opacity: 1;

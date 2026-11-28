@@ -5,6 +5,7 @@ import { supabase } from "../../services/supabase"
 import { useEffect, useRef, useState } from "react"
 import ChatNotification from "./Messages/ChatNotification"
 import { UserAuth } from "../../AuthContext"
+import MatchNotification from "./Matches/MatchNotification"
 
 
 const Layout = () => {
@@ -15,6 +16,7 @@ const Layout = () => {
     const {session} = UserAuth();
     const profileURLS = useRef([]);
     const [chats,setChats] = useState([]);
+    const [newMatches, setNewMatches] = useState([])
 
     useEffect(()=>{
         const fetchUsers = async ()=> {
@@ -95,6 +97,7 @@ const Layout = () => {
                     profileURLS.current.push({id:newMatchUser.id,profileLink:null,path:""})
                 }
             }
+            //main match list for chats, chatlist, matchinfo etc
             setMatches((prev)=>[...prev, formattedNewMatchRow]);
 
              //create a chat with default values based on match row
@@ -118,6 +121,9 @@ const Layout = () => {
 
             //set new default chat row
             setChats((prev)=>[newChatRow, ...prev])
+
+            //for newmatch notification
+            setNewMatches(prev=>[...prev,{...formattedNewMatchRow, matchPicture:profilelink}]);
         }
       )
 
@@ -167,6 +173,7 @@ const Layout = () => {
     return(
     <div className={layout.main}>
         <ChatNotification preview={preview} setPreview={setPreview}/>
+        <MatchNotification newMatches={newMatches} setNewMatches={setNewMatches}/>
         <Navbar/>
         <Outlet context={{setchatMounted,preview,setPreview,profileURLS,chats,setChats,matches}}/>
     </div>
