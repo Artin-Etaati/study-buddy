@@ -36,7 +36,7 @@ function chatList() {
                             if(!row.last_message_content) return;
                             return <ChatCard row={row} key={row.match_id}></ChatCard>
                         })
-                        : <p>None found</p>}
+                        : <p>Every friendship starts somewhere. Find someone who shares your vibe and kick off a chat!</p>}
                 </div>
         </div>
     )
