@@ -10,6 +10,11 @@ export default function ChatNotification({preview, setPreview}) {
   const {session} = UserAuth();
   const currentPreview = preview[0];
 
+  const handleNotification = () => {
+    setPreview((prev)=>prev.slice(1))
+    setIsVisible(false);
+  }
+
   //this useeffect is to check if a notification needs to be shown
   //if yes it will take the preview array and display the most recent one as a notification for 4 seconds
   useEffect(() => {
@@ -21,8 +26,7 @@ export default function ChatNotification({preview, setPreview}) {
     setIsVisible(true);
 
     const timer = setTimeout(() => {
-      setPreview((prev)=>prev.slice(1))
-      setIsVisible(false);
+      handleNotification();
     }, 4000);
 
     return () => clearTimeout(timer);
@@ -54,7 +58,7 @@ export default function ChatNotification({preview, setPreview}) {
       </div>
       {/*button for dismissing the notification */}
       <button
-        onClick={() => {setIsVisible(false); setPreview((prev)=>prev.slice(1))}}
+        onClick={handleNotification}
         className={classes.closeButton}>
           X
       </button>
