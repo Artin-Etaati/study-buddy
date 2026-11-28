@@ -33,7 +33,7 @@ export default function Chatpage() {
     const matchInfo = useOutletContext().matchList.find((user)=>user.id===profilenum);
 
     const containerRef = useRef(null); //used to focus the page to bottom
-    const {setactiveChatId, setChats} = useOutletContext(); //used for determining current chat and setting local data
+    const {setactiveChatId, setChats,chats} = useOutletContext(); //used for determining current chat and setting local data
     const viewingStatus = useRef(false); //ref for if matched user is viewing page
 
     const [hasMore, setHasMore] = useState(true)
@@ -108,8 +108,8 @@ export default function Chatpage() {
 
           
 
-          //marks messages as read when the chat is mounted
-          if(data.length) { //this is not always required as messages might be caught up. add an && !unread
+          //marks messages as read when the chat is mounted and if required
+          if(data.length && chats.find(chat=>chat.match_id===matchInfo.matchId).is_unread_for_me) {
             const{error} = await supabase.rpc('mark_messages_as_read', {
               target_match_id:matchInfo.matchId,
             });
@@ -121,7 +121,6 @@ export default function Chatpage() {
                 return chat.match_id === matchInfo.matchId ? { ...chat, is_unread_for_me: false, my_unread_count:0} : chat
               })
             });
-
           }
           //scroll to bottom once messages are fetched
           if(containerRef.current) containerRef.current.scrollTo({top:containerRef.current.scrollHeight})
