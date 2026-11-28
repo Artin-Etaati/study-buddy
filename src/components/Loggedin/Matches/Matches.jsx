@@ -13,6 +13,7 @@ const Matches = () => {
   const [requests, setRequests] = useState([]);
   const [existingMatches, setExistingMatches] = useState([]);
   const [matchesLoaded, setMatchesLoaded] = useState(false);
+  const [readRequests, setReadRequests] = useState(false);
   const { userId } = UserAuth()
   
   const approvedRequest = async (id) => {
@@ -103,8 +104,29 @@ const Matches = () => {
     ),
   );
 }
+//func
+const requestsRead = async() => {
+  if(!userId) return;
+  const{error} = await supabase
+  .from("swipes")
+  .update({read:true})
+  .eq("swiped_id", userId)
+  .eq("action", true)
+  .eq("read", false)
+
+  if(error){
+    console.error("Error updating the requests as read", error);
+    return;
+  }
+  setRequests((prevRequests) =>
+    prevRequests.map((request) =>({
+      ...request,
+      read:true,
+    }))
+  );
+};
   //Func to update the avatar url for each profile
-  const updateAvatar = async(profiles) =>{
+  const updateAvatar = async(profiles) => {
   const updatedAvatars = await Promise.all(
         profiles.map(async(profile) => {
           if (!profile.profile_picture_name) return profile;
@@ -201,6 +223,7 @@ const Matches = () => {
             ...profile,
             id: swipe.id,
             sender_id: swipe.swiper_id,
+            read: swipe.read,
           };
         })
         //any profiles that were null are filtered out of the incoming requests
@@ -217,9 +240,7 @@ const Matches = () => {
       if((payload.eventType === "INSERT" || payload.eventType === "UPDATE") && payload.new.swiped_id === userId) {
         fetchRequests();
   }})
-  .subscribe(status => {
-    console.log("Realtime status:", status);
-  });
+  .subscribe();
   return () => {
     supabase.removeChannel(channel);
   };
@@ -229,8 +250,9 @@ const Matches = () => {
       <div className={classes.header}>
       <h1>Matches</h1>
       <div className={classes.incomingRequests}>
-      <button onClick={() =>setIncomingRequests(true)}>
-      Incoming Requests<span className={classes.requestDot}></span>
+      <button onClick={() => {setIncomingRequests(true); requestsRead();}}>
+      Incoming Requests
+      {requests.some((request) => !request.read) && (<span className={classes.requestDot}></span>)}
      </button>
      </div>
     </div>
