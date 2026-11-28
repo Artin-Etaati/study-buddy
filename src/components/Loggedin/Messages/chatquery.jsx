@@ -77,37 +77,15 @@ export default function chatquery () {
     //watches matches and updates matchlist on a new match
     useEffect(()=>{
         if(!matches.length) return;
-        
-        setMatchlist((prev) => {
-            //remove one from prev. only keeps the ones in matches.
-            if (prev.length > matches.length) {
-                return prev.filter((item) =>
-                    matches.some((match) => match.id === item.matchId)
-                );
+        //copies contents of matches to matchlist on state update
+        setMatchlist(matches.map(match=>{
+            const matchedUser = session.user.id===match.user1_id ? match.user2 : match.user1;
+            return {
+                matchId: match.id,
+                name: matchedUser.first_name,
+                id: matchedUser.id,
             }
-
-
-            //add one to prev. compare each match with current prev to see what is new
-            const addedMatch = matches.find(
-                (match) => !prev.some((item) => item.matchId === match.id)
-            );
-
-            if (!addedMatch) {
-                return prev;
-            }
-
-            const newMatchedUser = addedMatch.user1_id === session.user.id ? addedMatch.user2 : addedMatch.user1
-
-            return [
-                ...prev,
-                {
-                matchId: addedMatch.id,
-                name: newMatchedUser.first_name,
-                id: newMatchedUser.id,
-                },
-            ];
-        });
-        
+        }))
     },[matches])
     
     //this useEffect manages all global messages for a user
