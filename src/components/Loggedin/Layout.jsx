@@ -94,27 +94,6 @@ const Layout = () => {
             }
 
             setMatches((prev)=>[...prev, formattedNewMatchRow]);
-
-            //create a chat with default values based on match row
-            const newChatRow = {
-                match_id: formattedNewMatchRow.id,
-                user1_id: formattedNewMatchRow.user1_id,
-                user2_id: formattedNewMatchRow.user2_id,
-                user1: formattedNewMatchRow.user1,
-                user2: formattedNewMatchRow.user2,
-                last_message_content: null,
-                last_message_sender: null,
-                last_message_read: true,
-                last_message_time: null,
-                user1_unread_count: 0,
-                user2_unread_count: 0,
-                is_unread_for_me: false,
-                my_unread_count: 0,
-                matchPicture: profilelink
-            }
-
-            //set new default chat row
-            setChats((prev)=>[newChatRow, ...prev])
         }
       )
 
