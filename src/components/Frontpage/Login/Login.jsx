@@ -14,6 +14,7 @@ const Frontpage = ({isSignup}) => {
 
   const handleForm = async(e) =>{
     e.preventDefault();
+    if(!email.endsWith(".edu")) return setError("Must be a valid .edu email")
     setLoading(true);
     const callback = isSignup ? signUpNewUser : signInUser;
     const result = await callback(email,password);
