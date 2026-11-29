@@ -297,7 +297,7 @@
   gap: 12px;
 }
 
-.profileDetails h3,
+
 .courseBubble {
   padding: 10px 14px;
   background: var(--color-primary-soft);
@@ -312,7 +312,7 @@
   margin: 0;
 }
 
-.aboutMe,
+
 .profileCourses {
   padding: 18px;
   margin-top: 16px;
@@ -323,13 +323,12 @@
   overflow-wrap: anywhere;
 }
 
-.aboutMe h3,
+
 .profileCourses h3 {
   margin: 0 0 12px;
   font-size: 1rem;
 }
 
-.aboutMe p,
 .profileCourses p {
   color: var(--color-text-secondary);
   line-height: 1.6;
