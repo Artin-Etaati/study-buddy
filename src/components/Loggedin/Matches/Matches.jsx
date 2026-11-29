@@ -81,7 +81,7 @@ const Matches = () => {
       return;
     }
 
-    // FIX 1: Check deletion before updating the swipe
+    //Check deletion before updating the swipe
     if (!data || data.length === 0) {
       console.error("No match was deleted");
       return;
@@ -94,7 +94,6 @@ const Matches = () => {
       .eq("swiped_id", userId)
       .select("id");
 
-    // FIX 2: Removed the return statement
     if (swipeError) {
       console.error("Error removing the swipe", swipeError);
     }

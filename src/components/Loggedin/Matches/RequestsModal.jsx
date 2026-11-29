@@ -11,29 +11,29 @@ const RequestsModal =({requests,approvedRequest,denyRequest,isClose,setRequestsP
     ) : (
          requests.map((request) => (
         <div className={classes.requestCard} key={request.id}>
-            <div className={classes.requestAvatar}>
-            <img src={ request.profile_picture_url || defaultAvatar} alt="User Avatar" />
-                     </div>
-                     <div className={classes.requestInfo}>
-                       <div className={classes.requestDetails}>
-                         <button className = {classes.requestName}
-                          onClick={() => setRequestsProfile(request)}>
-                          {request.first_name} {request.last_name} 
-                          </button>
-                         <p>Major: {request.majors?.name}</p>
-                       </div>
-                       <div className={classes.requestActions}>
-                         <button
-                           className={classes.approveButton}
-                           onClick={() => approvedRequest(request.id)}
-                           aria-label="Approve Request"
+        <div className={classes.requestAvatar}>
+       <img src={ request.profile_picture_url || defaultAvatar} alt="User Avatar" />
+        </div>
+            <div className={classes.requestInfo}>
+             <div className={classes.requestDetails}>
+              <button className = {classes.requestName}
+               onClick={() => setRequestsProfile(request)}>
+                  {request.first_name} {request.last_name} 
+                  </button>
+                  <p>Major: {request.majors?.name}</p>
+                   </div>
+                    <div className={classes.requestActions}>
+                     <button
+                      className={classes.approveButton}
+                      onClick={() => approvedRequest(request.id)}
+                      aria-label="Approve Request"
                          >
-                           ✓
-                         </button>
-                         <button
-                           className={classes.denyButton}
-                           onClick={() => denyRequest(request.id)}
-                           aria-label="Deny Request"
+                         ✓
+                      </button>
+                      <button
+                      className={classes.denyButton}
+                      onClick={() => denyRequest(request.id)}
+                      aria-label="Deny Request"
                          >
                            ✕
                          </button>
