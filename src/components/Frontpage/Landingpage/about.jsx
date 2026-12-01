@@ -1,5 +1,9 @@
 import classes from "@/css/LandingPageCss/about.module.css"
 import y from '@/assets/y.png'
+import Angel from '@/assets/icons/Angel.jpg'
+import Artin from '@/assets/icons/Artin.jpg'
+import Erik from '@/assets/icons/Erik.jpg'
+import Yoni from '@/assets/icons/Yoni.jpg'
 
 
 const About = () => {
@@ -40,19 +44,19 @@ const About = () => {
           </p>
           <div className={classes.matchmakers}>
             <div>
-                <img src={y} alt="test" />
+                <img src={Yoni} alt="test" />
                 <p>This is Yoni</p>
             </div>
             <div>
-                <img src={y} alt="" />
+                <img src={Artin} alt="" />
                 <p>This is Artin</p>
             </div>
             <div>
-                <img src={y} alt="" />
+                <img src={Erik} alt="" />
                 <p>This is Erik</p>
             </div>
             <div>
-                <img src={y} alt="" />
+                <img src={Angel} alt="" />
                 <p>This is Angel</p>
             </div>
             </div>
