@@ -4,6 +4,7 @@ import Angel from '@/assets/icons/Angel.jpg'
 import Artin from '@/assets/icons/Artin.jpg'
 import Erik from '@/assets/icons/Erik.jpg'
 import Yoni from '@/assets/icons/Yoni.jpg'
+//import Yoni1 from '@/assets/icons/Yoni1.jpg'
 
 
 const About = () => {
