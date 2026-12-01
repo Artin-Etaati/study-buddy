@@ -20,9 +20,31 @@
   transition: transform 0.3s, opacity 0.3s;
 }
 
+.matchNotification {
+  position: fixed;
+  top: 1rem;
+  left: 30%;
+}
+
 .visible {
   transform: translateX(0);
   opacity: 1;
+}
+
+.linkArea {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  border-radius: 0.6rem;
+}
+
+.linkArea:hover .message {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: #111827;
 }
 
 .picture {
@@ -76,6 +98,5 @@
 }
 
 .closeButton:hover {
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
+  color: #4b5563;
 }
