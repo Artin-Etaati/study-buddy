@@ -5,6 +5,7 @@ import { supabase } from "../../services/supabase"
 import { useEffect, useRef, useState } from "react"
 import ChatNotification from "./Messages/ChatNotification"
 import { UserAuth } from "../../AuthContext"
+import MatchNotification from "./Matches/MatchNotification"
 
 
 const Layout = () => {
@@ -14,9 +15,9 @@ const Layout = () => {
     const [loading, setLoading] = useState(true); 
     const {session} = UserAuth();
     const profileURLS = useRef([]);
+    const [chats,setChats] = useState([]);
+    const [newMatches, setNewMatches] = useState([])
 
-    //this useeffect fetches your matches from the match table
-    //necessary because notification requires knowing more than just senderID
     useEffect(()=>{
         const fetchUsers = async ()=> {
             const { data, error } = await supabase
@@ -34,8 +35,9 @@ const Layout = () => {
 
             data.forEach((match)=>{
                 const matchedUser = match.user1_id === session.user.id ? match.user2 : match.user1;
-                if(!profileURLS.current.some((item)=>item?.id===matchedUser.id)) {
-                    profileURLS.current.push({id:matchedUser.id})
+                if(!profileURLS.current.some((profile)=>profile?.id===matchedUser.id)) {
+                    //undefined paths are "" not null with supabase
+                    profileURLS.current.push({id:matchedUser.id,path:matchedUser.profile_picture_name ? matchedUser.profile_picture_name : ""})
                     profileNames.push(matchedUser.profile_picture_name);
                 }
             })
@@ -43,15 +45,97 @@ const Layout = () => {
             if(profileNames.length) {
                 const {data:URLData, error:URLError } = await supabase.storage.from('Profile_Picture')
                 .createSignedUrls(profileNames, 3600);
-
                 if(URLError) return console.error(URLError);
-                profileURLS.current.forEach((profile,index)=> profile.profileLink = URLData[index].signedUrl)
+                profileURLS.current.forEach((profile)=> profile.profileLink = URLData.find(url=>url.path===profile.path).signedUrl)
             }
 
             setMatches(data);
             setLoading(false)
         }
         fetchUsers();
+
+        const channel = supabase
+        .channel("matchesListener")
+        .on("postgres_changes", {event: "INSERT", schema: "public", table: "matches",},
+        async (payload) => {
+
+            const newMatchRow = payload.new;
+
+            const {data:MatchDataUsers, error} = await supabase.from(`profiles`)
+            .select("*").in("id",[newMatchRow.user1_id,newMatchRow.user2_id])
+
+            if(error) return;
+
+            //make new match row
+            const formattedNewMatchRow = {
+                id:newMatchRow.id,
+                user1_id:newMatchRow.user1_id,
+                user2_id:newMatchRow.user2_id,
+                user1:MatchDataUsers.find(user=>user.id===newMatchRow.user1_id),
+                user2:MatchDataUsers.find(user=>user.id===newMatchRow.user2_id)
+            }
+
+            const newMatchUser = formattedNewMatchRow.user1_id === session.user.id ? formattedNewMatchRow.user2 : formattedNewMatchRow.user1; 
+
+            //get the matches picture
+            let profilelink = null;
+            if(newMatchUser.profile_picture_name) {
+                const { data:signedURL, error:URLerror } = await supabase
+                .storage
+                .from('Profile_Picture')
+                .createSignedUrl(newMatchUser.profile_picture_name, 3600)
+
+                if(URLerror) return console.error(URLerror);
+                profilelink = signedURL.signedUrl;
+                //set the values to match and profileurls
+                //if profileurl doesn't already contain it. handles match rematch.
+                if(!profileURLS.current.some(url=>url.id===newMatchUser.id)) {
+                    profileURLS.current.push({id:newMatchUser.id,profileLink:profilelink,path:newMatchUser.profile_picture_name})
+                }
+            } else {
+                if(!profileURLS.current.some(url=>url.id===newMatchUser.id)) {
+                    profileURLS.current.push({id:newMatchUser.id,profileLink:null,path:""})
+                }
+            }
+            //main match list for chats, chatlist, matchinfo etc
+            setMatches((prev)=>[...prev, formattedNewMatchRow]);
+
+             //create a chat with default values based on match row
+             //required if match sends messages after or before chatquery does its fetch
+            const newChatRow = {
+                match_id: formattedNewMatchRow.id,
+                user1_id: formattedNewMatchRow.user1_id,
+                user2_id: formattedNewMatchRow.user2_id,
+                user1: formattedNewMatchRow.user1,
+                user2: formattedNewMatchRow.user2,
+                last_message_content: null,
+                last_message_sender: null,
+                last_message_read: true,
+                last_message_time: null,
+                user1_unread_count: 0,
+                user2_unread_count: 0,
+                is_unread_for_me: false,
+                my_unread_count: 0,
+                matchPicture: profilelink
+            }
+
+            //set new default chat row
+            setChats((prev)=>[newChatRow, ...prev])
+
+            //for newmatch notification
+            setNewMatches(prev=>[...prev,{...formattedNewMatchRow, matchPicture:profilelink}]);
+        }
+      )
+
+      channel.on("postgres_changes", {event: "DELETE", schema: "public", table: "matches",},
+         (payload) => {
+            const deletedRow = payload.old;
+            setMatches(prev=>prev.filter(match=>match.id!==deletedRow.id))
+            setChats(prev=>prev.filter(chat=>chat.match_id!==deletedRow.id))
+         })
+
+      channel.subscribe();
+        return () => supabase.removeChannel(channel);
     },[])
 
     //this useeffect creates a realtime listener on the message table for inserts. similar to global one in chatQuery
@@ -82,15 +166,16 @@ const Layout = () => {
         
         return () => supabase.removeChannel(channel);
                      
-    },[chatMounted,loading])
+    },[chatMounted,loading,matches])
     
     if(loading) return <div>loading...</div>
 
     return(
     <div className={layout.main}>
         <ChatNotification preview={preview} setPreview={setPreview}/>
+        <MatchNotification newMatches={newMatches} setNewMatches={setNewMatches}/>
         <Navbar/>
-        <Outlet context={{setchatMounted,preview,setPreview,profileURLS}}/>
+        <Outlet context={{setchatMounted,preview,setPreview,profileURLS,chats,setChats,matches}}/>
     </div>
     )
 }

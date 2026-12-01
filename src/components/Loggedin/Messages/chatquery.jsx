@@ -7,10 +7,10 @@ export default function chatquery () {
     const [matchList,setMatchlist] = useState([]);
     const [loading, setLoading] = useState(true);
     const {session} = UserAuth();
-    const [chats,setChats] = useState([]);
     const [activeChatId, setactiveChatId] = useState(null); //activeChat used to determine what chat is currently open. equal to a matchID or NULL
     const {setchatMounted,preview, setPreview} = useOutletContext(); //used for notifications. passed down from layout.
     const {profileURLS} = useOutletContext(); //for profile URLS
+    const {chats,setChats,matches} = useOutletContext(); //for chat system
 
     //this useeffect fetches chat previews and sets matchlist
     useEffect (()=>{
@@ -73,6 +73,22 @@ export default function chatquery () {
         fetchChats()
         return () => setchatMounted(false); //when leaving the chat components make sure to signfiy its unmounted
     },[])
+
+    //watches matches and updates matchlist on a new match
+    useEffect(()=>{
+        // if(!matches.length) return; 
+        //if the above is uncommented. Causes bugs. Commented as a reminder.
+        //useeffect will not remove match from matchlist if only a single match remained on matchlist
+        //copies contents of matches to matchlist on state update
+        setMatchlist(matches.map(match=>{
+            const matchedUser = session.user.id===match.user1_id ? match.user2 : match.user1;
+            return {
+                matchId: match.id,
+                name: matchedUser.first_name,
+                id: matchedUser.id,
+            }
+        }))
+    },[matches])
     
     //this useEffect manages all global messages for a user
     useEffect (()=>{
@@ -96,6 +112,7 @@ export default function chatquery () {
                         const editedChats = chats.filter((row)=>row.match_id!==latestRow.match_id);
                         //chat details is the info needed about who just sent you a message
                         const chatDetails = chats.find((row)=>row.match_id===latestRow.match_id)
+                        if(!chatDetails) return;
 
                         //create an entire custom Chat row that includes extra local attributes based on latest message recieved
                         const editedRow = {

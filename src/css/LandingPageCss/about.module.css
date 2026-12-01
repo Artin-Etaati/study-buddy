@@ -55,3 +55,12 @@
   display: flex;
   justify-content: space-between;
 }
+
+.logo { 
+  border-radius: 20rem;
+  max-width: 200px;
+}
+
+.fix {
+  font-size: 10rem;
+}

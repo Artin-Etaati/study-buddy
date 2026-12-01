@@ -17,9 +17,31 @@
   transition: transform 300ms ease, opacity 300ms ease;
 }
 
+.matchNotification {
+  position: fixed;
+  top: 1rem;
+  left: 30%;
+}
+
 .visible {
   transform: translateX(0) scale(1);
   opacity: 1;
+}
+
+.linkArea {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  border-radius: 0.6rem;
+}
+
+.linkArea:hover .message {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: #111827;
 }
 
 .picture {
@@ -72,4 +94,5 @@
 
 .closeButton:hover {
   color: #4b5563;
+  background-color: #f3f4f6;
 }
