@@ -45,7 +45,7 @@ const About = () => {
           <div className={classes.matchmakers}>
             <div>
                 <img src={Yoni} alt="test" />
-                <p>This is Yoni</p>
+                <p>This is Yoni (Spiderman)</p>
             </div>
             <div>
                 <img src={Artin} alt="" />
