@@ -34,7 +34,7 @@ const About = () => {
         
         <div className={classes.teamSection}>
           <h1>The Matchmakers</h1>
-          <p className={classes.fix}>
+          <p>
             Built by students, for students. We created StuddyBuddy to solve the exact networking 
             challenges we faced on campus.
           </p>
