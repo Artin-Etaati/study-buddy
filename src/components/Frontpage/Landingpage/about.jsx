@@ -3,8 +3,7 @@ import y from '@/assets/y.png'
 import Angel from '@/assets/icons/Angel.jpg'
 import Artin from '@/assets/icons/Artin.jpg'
 import Erik from '@/assets/icons/Erik.jpg'
-import Yoni from '@/assets/icons/Yoni.jpg'
-//import Yoni1 from '@/assets/icons/Yoni1.jpg'
+import Yoni1 from '@/assets/icons/Yoni1.jpg'
 
 
 const About = () => {
@@ -45,7 +44,7 @@ const About = () => {
           </p>
           <div className={classes.matchmakers}>
             <div>
-                <img src={Yoni} alt="test" />
+                <img src={Yoni1} alt="test" />
                 <p>This is Yoni (Spiderman)</p>
             </div>
             <div>
