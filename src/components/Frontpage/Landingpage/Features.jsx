@@ -37,9 +37,9 @@ const Features = () => {
               </div>
 
               <div className={classes.card}>
-                <h3 className={classes.cardTitle}>Swipe system</h3>
-                <p className={classes.cardDescription}>Swipe right if a students major, classes, and study 
-                  style match your goals, or swipe left to keep browsing</p>
+                <h3 className={classes.cardTitle}>Match Requests</h3>
+                <p className={classes.cardDescription}>Send match requests to students you want to study with.
+                   Accept or decline incoming requests and start chatting once a match is made.</p>
               </div>
 
               <div className={classes.card}>

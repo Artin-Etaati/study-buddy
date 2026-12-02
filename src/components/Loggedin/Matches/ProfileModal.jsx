@@ -41,10 +41,6 @@ const ProfileModal = ({profile, setIsOpen}) => {
 <div className={classes.profileDetails}>
 <h3><strong>Gender:</strong> {profile.gender}</h3> <h3><strong>Study Style:</strong> {profile.study_style}</h3>
 </div>
-<div className = {classes.aboutMe}>
-  <h3>About Me</h3>
-<p>{profile.bio || "No bio is avaliable " }</p>
-</div>
 <div className = {classes.profileCourses}>
   <h3>Courses</h3>
 <p>{courses.length > 0 ? courses.map((course) => (

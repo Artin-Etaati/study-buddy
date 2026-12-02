@@ -1,11 +1,16 @@
 import classes from "@/css/LandingPageCss/about.module.css"
 import y from '@/assets/y.png'
-import x from '@/assets/logo.png'
+import Angel from '@/assets/icons/Angel.jpg'
+import Artin from '@/assets/icons/Artin.jpg'
+import Erik from '@/assets/icons/Erik.jpg'
+import Yoni from '@/assets/icons/Yoni.jpg'
+//import Yoni1 from '@/assets/icons/Yoni1.jpg'
+
 
 const About = () => {
   return (
       <div className={classes.container}>
-            <img className={classes.logo} src={x}></img>
+            
             <h2 className={classes.title}>Finding Study Partners Shouldn't Be Hard</h2>
             
             <p className={classes.description}>
@@ -34,25 +39,25 @@ const About = () => {
         
         <div className={classes.teamSection}>
           <h1>The Matchmakers</h1>
-          <p className={classes.fix}>
+          <p>
             Built by students, for students. We created StuddyBuddy to solve the exact networking 
             challenges we faced on campus.
           </p>
           <div className={classes.matchmakers}>
             <div>
-                <img src={y} alt="test" />
-                <p>This is Yoni</p>
+                <img src={Yoni} alt="test" />
+                <p>This is Yoni (Spiderman)</p>
             </div>
             <div>
-                <img src={y} alt="" />
+                <img src={Artin} alt="" />
                 <p>This is Artin</p>
             </div>
             <div>
-                <img src={y} alt="" />
+                <img src={Erik} alt="" />
                 <p>This is Erik</p>
             </div>
             <div>
-                <img src={y} alt="" />
+                <img src={Angel} alt="" />
                 <p>This is Angel</p>
             </div>
             </div>
